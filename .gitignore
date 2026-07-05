@@ -1,0 +1,12 @@
+.env
+data/
+tailored_cvs/
+logs/
+master_resume.yaml
+style_samples/
+__pycache__/
+*.pyc
+venv/
+*.db
+assets/photo.png
+.streamlit/secrets.toml

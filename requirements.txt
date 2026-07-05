@@ -1,0 +1,14 @@
+apify-client==1.8.1
+apify-shared==1.5.0     # 2.x dropped ignore_docs(), which apify-client 1.8.1 imports
+python-docx==1.1.2
+streamlit==1.41.1
+geopy==2.4.1
+pandas==2.2.3
+anthropic==0.43.0
+openai==1.59.7          # used as OpenAI-compatible client for xAI/Grok fallback
+SQLAlchemy==2.0.36
+python-dotenv==1.0.1
+tenacity==9.0.0
+requests==2.32.3
+PyYAML==6.0.2
+plotly==5.24.1

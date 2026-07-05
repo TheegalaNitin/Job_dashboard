@@ -1,0 +1,33 @@
+services:
+  dashboard:
+    build: .
+    container_name: job_dashboard
+    ports:
+      - "8501:8501"
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./tailored_cvs:/app/tailored_cvs
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml:ro
+      - ./master_resume.yaml:/app/master_resume.yaml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  # One-shot pipeline run:  docker compose run --rm pipeline
+  # Host cron calls this nightly (see README).
+  pipeline:
+    build: .
+    profiles: ["manual"]
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./tailored_cvs:/app/tailored_cvs
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml:ro
+      - ./master_resume.yaml:/app/master_resume.yaml:ro
+    command: ["python", "scripts/nightly_pipeline.py"]

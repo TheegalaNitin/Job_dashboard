@@ -1,0 +1,79 @@
+# =========================== Job automation config ===========================
+
+master_resume_path: master_resume.yaml
+photo_path: assets/photo.png       # Nitin's photo (extracted from the Strategic CV)
+style_samples_dir: style_samples      # drop sample CVs as .txt here for few-shot style matching
+max_items_per_search: 15
+
+llm:
+  claude_model: claude-sonnet-4-6
+  grok_model: grok-3
+  # NVIDIA NIM (build.nvidia.com) — free/cheap, OpenAI-compatible. Pick any
+  # catalogue model string; strong instruction-followers for JSON extraction:
+  #   nvidia/llama-3.3-nemotron-super-49b-v1.5   (default, great value)
+  #   meta/llama-3.3-70b-instruct                (reliable structured output)
+  #   deepseek-ai/deepseek-r1                    (heavier reasoning)
+  nvidia_model: meta/llama-3.3-70b-instruct
+  # Per-task provider order (tried left-to-right; missing keys are skipped).
+  # NVIDIA leads the high-volume/cost-sensitive tasks; Claude leads writing.
+  routing:
+    analyze: [nvidia, grok, claude]
+    tailor:  [nvidia, grok, claude]
+    score:   [nvidia, grok, claude]
+    default: [nvidia, grok, claude]
+
+# Apify actors — swap IDs freely if you prefer other actors.
+# extra_input is merged into the actor run input (actor-specific knobs).
+apify_actors:
+  linkedin:
+    actor_id: crawlworks/linkedin-jobs-scraper     # verified: query/location/jobsToFetch/timePostedRange
+    time_posted_seconds: 604800    # 7 days for first runs; tighten to 86400 (24h) once nightly
+    extra_input: {}
+  indeed:
+    actor_id: automation-lab/indeed-scraper        # verified: query/location/country=DE/includeDescription
+    extra_input: {}
+    # after first run you can add e.g. datePosted filter here once you confirm
+    # its exact enum value in the actor's console input form
+  stepstone:
+    actor_id: santamaria-automations/stepstone-de-scraper
+    extra_input: {}
+  arbeitsagentur:
+    actor_id: unfenced-group/arbeitsagentur-de-scraper  # federal board; verify field names in console (Phase 4)
+    extra_input:
+      fetchDetails: true
+      skipReposts: true
+  xing:
+    actor_id: easyapi/xing-jobs-scraper            # verify field names in console (Phase 4)
+    extra_input: {}
+
+# Each search = one query x location, run on the listed platforms.
+searches:
+  # --- P1/P2 core: Bremen + surroundings, all five platforms ---
+  - query: "Data Analyst"
+    location: "Bremen, Germany"
+    platforms: [linkedin, indeed, stepstone, arbeitsagentur, xing]
+  - query: "Data Engineer"
+    location: "Bremen, Germany"
+    platforms: [linkedin, indeed, stepstone, arbeitsagentur]
+  - query: "Data Analyst"
+    location: "Hamburg, Germany"
+    platforms: [linkedin, indeed, stepstone]
+  - query: "Junior Data Engineer"
+    location: "Hamburg, Germany"
+    platforms: [linkedin, stepstone]
+  # --- P3: Germany-wide, cheaper platforms ---
+  - query: "Junior Data Analyst"
+    location: "Germany"
+    platforms: [linkedin, stepstone]
+  - query: "Analytics Engineer"
+    location: "Germany"
+    platforms: [linkedin, indeed]
+  - query: "Power BI Analyst"
+    location: "Germany"
+    platforms: [linkedin, stepstone]
+  - query: "Junior Data Scientist remote"
+    location: "Germany"
+    platforms: [linkedin]
+  - query: "BI Developer"
+    location: "Germany"
+    platforms: [linkedin, stepstone]
